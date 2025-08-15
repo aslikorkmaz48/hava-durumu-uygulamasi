@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Hava Durumu Uygulaması</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #aee1f9, #f8fafc);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        #hava {
+            max-width: 400px;
+            width: 97vw;
+            margin: 40px auto;
+            background: #fff;
+            padding: 32px;
+            border-radius: 18px;
+            box-shadow: 0 2px 18px #0002;
+            text-align: center;
+        }
+        
+        h2 {
+            color: #2196f3;
+            margin-bottom: 18px;
+            font-size: 2em;
+        }
+        
+        input,
+        button {
+            padding: 9px;
+            margin: 6px 0;
+            font-size: 1.1em;
+            border-radius: 8px;
+            border: 1px solid #b3e5fc;
+        }
+        
+        input {
+            width: 70%;
+            box-sizing: border-box;
+            background: #e3f2fd;
+            border: 1px solid #90caf9;
+        }
+        
+        button {
+            background: #2196f3;
+            color: #fff;
+            border: none;
+            font-weight: bold;
+            margin-left: 10px;
+            cursor: pointer;
+            transition: background .18s;
+        }
+        
+        button:hover {
+            background: #1769aa;
+        }
+        
+        #sonuc {
+            margin-top: 24px;
+            font-size: 1.22em;
+            color: #222;
+        }
+        
+        .icon {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 8px;
+        }
+        
+        @media (max-width: 600px) {
+            #hava {
+                padding: 12px;
+            }
+            h2 {
+                font-size: 1.3em;
+            }
+            input,
+            button {
+                font-size: 1em;
+                padding: 6px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="hava">
+        <h2>Hava Durumu Bul</h2>
+        <input type="text" id="sehir" placeholder="Şehir adı">
+        <button onclick="getir()">Sorgula</button>
+        <div id="sonuc"></div>
+    </div>
+    <script>
+        async function getir() {
+            const sehir = document.getElementById("sehir").value.trim();
+            const sonuc = document.getElementById("sonuc");
+            if (!sehir) {
+                sonuc.innerHTML = "<span style='color:#e53935;'>Lütfen şehir girin.</span>";
+                return;
+            }
+            const apikey = "6e15fbc17f1583ce1d727bc4014c2448"; // Buraya kendi OpenWeatherMap API anahtarınızı yazın.
+            const url = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(sehir)}&appid=${apikey}&units=metric&lang=tr`;
+            sonuc.innerHTML = "Yükleniyor...";
+            try {
+                const resp = await fetch(url);
+                if (resp.status === 404) {
+                    sonuc.innerHTML = "<span style='color:#e53935;'>Şehir bulunamadı!</span>";
+                    return;
+                }
+                if (resp.status !== 200) {
+                    sonuc.innerHTML = "<span style='color:#e53935;'>Bir hata oluştu!</span>";
+                    return;
+                }
+                const data = await resp.json();
+                const iconUrl = `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
+                sonuc.innerHTML =
+                    `<img src="${iconUrl}" alt="icon" class="icon"><br>
+          <b>${data.name}</b> (${data.sys.country})<br>
+          ${data.weather[0].description}<br>
+          🌡️ <b>${data.main.temp}°C</b><br>
+          Hissedilen: ${data.main.feels_like}°C<br>
+          Nem: ${data.main.humidity}%<br>
+          Rüzgar: ${data.wind.speed} m/sn`;
+            } catch (e) {
+                sonuc.innerHTML = "<span style='color:#e53935;'>Bağlantı hatası!</span>";
+            }
+        }
+        // Enter tuşu ile sorgulama
+        document.getElementById("sehir").addEventListener("keydown", function(e) {
+            if (e.key === "Enter") getir();
+        });
+    </script>
+</body>
+
+</html>
